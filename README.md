@@ -1,105 +1,87 @@
 # Dispenser de medicamentos com ESP32
 
-Protótipo educacional de lembrete de medicamentos. O horário é digitado em um teclado 4x4, e o relógio e as mensagens aparecem em um LCD 16x2. O repositório contém duas versões independentes. A montagem física também foi realizada. A [simulação no Wokwi](https://wokwi.com/projects/463943057892354049) corresponde à versão com Servo Motor.
+Protótipo educacional de organização e lembrete de medicamentos. O sistema usa um teclado 4x4 para cadastrar um horário, um RTC DS1307 para manter a hora, um LCD 16x2 para exibir mensagens e um microservo SG90 para avançar o disco rotativo.
 
-> Este projeto é apenas um protótipo. Ele não confirma a ingestão do medicamento e não deve ser usado como único meio de controle de tratamentos.
+> Este projeto é um protótipo. A demonstração usa itens cenográficos e não comprova a dosagem correta de medicamentos, a ingestão ou a segurança de um tratamento. Não use o protótipo como único meio de controle de medicamentos.
 
-## Protótipo físico em desenvolvimento
+## Protótipo físico
 
-O registro reúne a modelagem 3D das peças no Blender, a montagem eletrônica em protoboard e o disco circular impresso em 3D, com setores identificados por símbolos de sol e lua.
+O conjunto tem uma estrutura e um disco compartimentado impressos em 3D. A versão apresentada reúne ESP32, RTC, LCD, teclado, buzzer ativo e servo. A foto mostra o disco carregado para demonstração. O vídeo registra o funcionamento do protótipo.
 
-### Modelo 3D no Blender
+![Vista superior do disco compartimentado do dispenser](images/dispenser-atual.jpg)
 
-![Peças do dispenser rotativo modeladas no Blender](images/modelo-3d-blender.jpg)
+[Assistir à demonstração em vídeo](videos/demonstracao-dispenser.mp4)
 
-### Montagem eletrônica
+## Funcionamento
 
-![Montagem do protótipo com ESP32, RTC, LCD, teclado e buzzer](images/prototipo-eletronico.jpg)
+O usuário digita um horário no formato `HHMM` e confirma com `#`. O alarme se repete diariamente enquanto o ESP32 permanece ligado. No disparo, o código mostra a mensagem no LCD, aciona o buzzer por aproximadamente 30 segundos e avança o servo um grau por vez até a próxima posição de 30 graus.
 
-### Disco impresso em 3D
+As posições do servo seguem a sequência `180°, 150°, 120°, 90°, 60°, 30° e 0°`. O índice da posição é armazenado na memória não volátil `Preferences`, para que o ESP32 recupere a posição configurada depois de reiniciar. A tecla `D`, sem dígitos em edição, retorna uma posição por toque. O servo mantém a posição atingida após o alerta.
 
-![Disco circular impresso em 3D com identificações de sol e lua](images/disco-organizador-3d.jpg)
+O RTC pode receber a hora por NTP quando uma rede Wi-Fi é configurada no código. Sem conexão, o programa tenta usar a hora válida que já está guardada no DS1307.
 
-> **Etapa atual:** a integração do disco com o servo e a validação da rotação e da liberação das doses ainda estão em desenvolvimento. As versões de lembrete descritas abaixo não comprovam a dispensação física de medicamentos.
+## Demonstração
 
-## Versões
+1. Confira a hora apresentada no LCD.
+2. Digite o próximo horário em `HHMM` e pressione `#`.
+3. No horário programado, observe a mensagem no LCD, o alerta sonoro e o avanço do disco.
+4. Para retornar o servo uma posição, pressione `D` sem estar digitando um horário.
 
-### Versão com LED — [`dispenser.ino`](dispenser/dispenser.ino)
-
-Usa o RTC DS1307 para manter data e hora. Digite o horário no formato `HHMM` e pressione `#` para confirmar. Pressione `*` para limpar a digitação. No horário programado, o LED no GPIO 13 acende por cerca de 30 segundos; depois, o horário é apagado e pode ser cadastrado outro.
-
-### Versão com Wi-Fi, NTP e servo — [`DispenserArduino.ino`](DispenserArduino/DispenserArduino.ino)
-
-Tenta buscar a hora pela internet e atualizar o RTC DS1307. Se a conexão falhar, tenta usar a hora guardada no RTC. O servo vai de 0° a 90° durante o alerta. O alarme é diário enquanto o programa estiver ligado. No horário programado, o servo no GPIO 25 vai à posição de alerta por cerca de 30 segundos e retorna à posição inicial.
-
-Os horários ficam apenas na memória do programa e são perdidos quando o ESP32 reinicia.
-
-## Demonstração rápida
-
-1. Confira a hora no LCD. Digite o próximo minuto em `HHMM` e pressione `#`. Por exemplo, se o LCD mostrar `14:29`, digite `1430#`.
-2. Confira a mensagem `TOMAR REMEDIO` e observe o LED ou o servo.
-3. Após cerca de 30 segundos, confira se o LED apagou ou se o servo voltou a 0°. Reinicie o ESP32 para verificar que o alarme precisa ser cadastrado novamente.
-
-`*` limpa os dígitos em edição. Ao confirmar com `#` um horário incompleto ou inválido, a versão LED limpa o alarme salvo e a versão servo preserva o alarme anterior.
-
-## Diagnóstico
-
-Abra o Monitor Serial em `115200` baud. Se o RTC não for encontrado, confira SDA e SCL. Se a versão servo mostrar `SEM HORA VALIDA`, confira os registros de Wi-Fi, NTP e RTC no serial. Essa versão exige hora válida para cadastrar o alarme.
+A tecla `*` apaga os dígitos digitados. O código exige quatro números e rejeita horas acima de 23 ou minutos acima de 59. Se a posição salva chegar ao limite final, use `D` para retornar o mecanismo antes do próximo avanço.
 
 ## Componentes
 
-| Componente | Uso |
+| Componente | Função |
 |---|---|
-| ESP32 DevKit | Controlador |
-| RTC DS1307 | Relógio |
-| LCD 16x2 I2C | Data, hora e mensagens |
-| Teclado matricial 4x4 | Cadastro do horário |
-| LED e resistor | Alerta da versão LED |
-| Servo motor | Acionamento da versão com servo |
+| ESP32 DevKit | Executa o programa e controla os módulos |
+| RTC DS1307 | Mantém data e hora com bateria de backup |
+| LCD 16x2 com I²C | Mostra hora, mensagens e estado do sistema |
+| Teclado matricial 4x4 | Cadastra o horário e rearma o disco |
+| Microservo SG90 | Avança o disco em passos de 30° |
+| Buzzer ativo | Emite o alerta sonoro |
+| Estrutura e disco impressos em 3D | Organizam os compartimentos e o mecanismo |
 
-## Ligações
+## Ligações do firmware
 
 | Sinal | GPIO do ESP32 |
-|---|---|
+|---|---:|
 | SDA do RTC e LCD | 21 |
 | SCL do RTC e LCD | 22 |
 | Linhas do teclado | 23, 19, 18, 5 |
 | Colunas do teclado | 17, 16, 4, 2 |
-| LED (versão LED) | 13 |
-| Sinal do servo (versão servo) | 25 |
+| Sinal do servo | 25 |
+| Buzzer ativo | 26 |
 
-O LCD está configurado no endereço I2C `0x27`. Verifique o endereço do seu módulo. O servo pode exigir uma fonte externa apropriada; nesse caso, conecte o GND da fonte ao GND do ESP32. Não alimente o servo pelo pino de 3,3 V.
+O LCD está configurado no endereço I²C `0x27`. Confirme o endereço do seu módulo. Alimente o servo com uma fonte dimensionada para a corrente de partida e una o GND dessa fonte ao GND do ESP32. Não alimente o servo pelo pino de 3,3 V.
 
-## Bibliotecas
+## Código
+
+- Versão atual com Wi-Fi/NTP opcional, RTC, servo, memória de posição e buzzer: [`DispenserArduino.ino`](DispenserArduino/DispenserArduino.ino)
+- Versão anterior com RTC e alerta por LED: [`dispenser.ino`](dispenser/dispenser.ino)
+- Simulação Wokwi da versão com servo: [abrir simulação](https://wokwi.com/projects/463943057892354049)
+
+## Bibliotecas e instalação
+
+A versão atual usa:
 
 - RTClib
 - LiquidCrystal_I2C
 - Keypad
-- ESP32Servo (somente na versão com servo)
+- ESP32Servo
+- Preferences, incluída no core ESP32
 
-Wi-Fi e sincronização de horário usam bibliotecas da plataforma ESP32.
+Abra somente o arquivo `.ino` da versão desejada na Arduino IDE, instale as bibliotecas correspondentes, selecione uma placa ESP32 compatível e a porta correta. Para sincronizar por Wi-Fi, configure `WIFI_SSID` e `WIFI_SENHA` localmente. Não publique credenciais no repositório.
 
-## Como abrir e enviar
+O Monitor Serial usa `115200` baud e informa o estado do RTC, da sincronização e do servo.
 
-1. Baixe ou clone o repositório.
-2. Na Arduino IDE, abra **somente um** dos arquivos `.ino` da versão que deseja usar.
-3. Instale as bibliotecas correspondentes.
-4. Se usar a versão com Wi-Fi, informe SSID e senha localmente em `WIFI_SSID` e `WIFI_SENHA`. Nunca publique a senha no GitHub.
-5. Selecione uma placa ESP32 compatível e a porta correta.
-6. Confira a pinagem e envie o programa.
+## O que este projeto demonstra
 
-Na versão com LED, o RTC pode ser ajustado inicialmente pela linha comentada `rtc.adjust()` no código; depois do ajuste, deixe-a comentada para os próximos envios.
+- Programação embarcada em C++ para ESP32.
+- Integração de RTC, LCD I²C, teclado matricial, servo e buzzer.
+- Sincronização de horário por NTP com alternativa de relógio local.
+- Armazenamento da posição do mecanismo em memória não volátil.
+- Modelagem e montagem de um protótipo com peças impressas em 3D.
 
-## O que o projeto demonstra
+## Limitações do protótipo
 
-- Programação embarcada em C/C++.
-- Integração de ESP32, RTC, LCD, teclado, LED e servo.
-- Comunicação I2C.
-- Configuração de Wi-Fi e sincronização de hora por NTP.
-- Depuração pelo Monitor Serial.
-
-## Melhorias possíveis
-
-- Salvar o horário na memória não volátil para preservar a configuração após reiniciar.
-- Permitir mais de um lembrete.
-- Criar uma interface para cadastrar os horários.
+O firmware avança o servo em posições de 30° e salva o índice da posição. A quantidade de compartimentos e o encaixe mecânico precisam corresponder ao passo angular do disco. A foto e o vídeo documentam a montagem e sua demonstração, mas não são ensaios de precisão de dose, confiabilidade de longo prazo ou uso clínico.
