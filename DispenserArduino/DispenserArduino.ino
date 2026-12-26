@@ -104,12 +104,32 @@ byte posicaoServo = 0;
 int anguloAtualServo = ANGULOS_SERVO[0];
 unsigned long ultimoPassoServo = 0;
 
+// Um único registro NVS mantém agenda, dia e alvo coerentes em cada transição.
+// Campos de largura fixa, sem ponteiros. A NVS também verifica a integridade.
+struct Estado {
+  uint32_t versao;
+  int32_t minutoDoDia;  // -1 desativa o alarme
+  int32_t dia;          // último dia reservado, em dias desde a época Unix
+  uint32_t alvo;
+  uint32_t pendente;    // 1 entre a reserva do movimento e o fim da sequência
+};
+const char* CHAVE_ESTADO = "estadoV1";
+bool falhaMemoria = false;
+bool conferirDisco = false;
+bool emMovimento = false;
+bool falhaServo = false;
+unsigned long ultimaLeituraRTC = 0;
+DateTime horaLida;
+
 unsigned long ultimoUpdateLCD = 0;
 unsigned long mensagemAte = 0;
 
+void restaurarEstado();
+bool gravarEstado(int minutos, int32_t dia, byte alvo, bool pendente);
+bool lerRTC();
 bool sincronizarRTCComInternet();
 bool dataRTCValida(const DateTime& data);
-bool posicionarServo(byte novaPosicao);
+bool posicionarServo(byte novaPosicao, int32_t dia);
 void atualizarServo();
 void lerTeclado();
 void confirmarHorario();
@@ -132,19 +152,7 @@ void setup() {
   mostrarMensagem("Dispenser", "Inicializando");
 
   memoriaServoAberta = memoriaServo.begin("dispenser", false);
-  if (memoriaServoAberta) {
-    posicaoServo = memoriaServo.getUChar(CHAVE_POSICAO_SERVO, 0);
-    if (posicaoServo < TOTAL_POSICOES) {
-      servo.setPeriodHertz(50);
-      servo.attach(SERVO_PIN, 500, 2400);
-      anguloAtualServo = ANGULOS_SERVO[posicaoServo];
-      servo.write(anguloAtualServo);
-    } else {
-      Serial.println("Posicao fora da tabela. Rearme com D com o disco vazio.");
-    }
-  } else {
-    Serial.println("Falha ao abrir a memoria da posicao do servo.");
-  }
+  restaurarEstado();
 
   if (!rtc.begin()) {
     Serial.println("ERRO: RTC nao encontrado!");
@@ -155,34 +163,36 @@ void setup() {
     }
   }
 
-  horaValidaRTC = sincronizarRTCComInternet();
-
-  if (!horaValidaRTC) {
-    DateTime guardada = rtc.now();
-
-    if (rtc.isrunning() && dataRTCValida(guardada)) {
-      horaValidaRTC = true;
-      Serial.println("Usando horario guardado no RTC.");
-    } else {
-      Serial.println("ERRO: nao existe hora valida.");
-      mostrarMensagem("SEM HORA VALIDA", "Confira WiFi/RTC");
-    }
+  const bool sincronizado = sincronizarRTCComInternet();
+  horaValidaRTC = lerRTC();
+  if (!sincronizado && horaValidaRTC) {
+    Serial.println("Usando horario guardado no RTC.");
   }
-
-  if (horaValidaRTC) {
-    DateTime agora = rtc.now();
-
-    Serial.printf("Data: %02d/%02d/%04d\n", agora.day(), agora.month(), agora.year());
-    Serial.printf("Hora: %02d:%02d:%02d\n", agora.hour(), agora.minute(), agora.second());
-
+  if (!horaValidaRTC) {
+    mostrarMensagem("SEM HORA VALIDA", "Confira WiFi/RTC");
+  } else if (falhaMemoria) {
+    mostrarMensagem("ERRO NA MEMORIA", "Mov. bloqueado");
+  } else if (conferirDisco) {
+    mostrarMensagem("CONFIRA O DISCO", "D: zerar vazio");
+  } else if (horaRemedio >= 0) {
+    char linha[17];
+    snprintf(linha, sizeof(linha), "Alarme %02d:%02d", horaRemedio, minutoRemedio);
+    mostrarMensagem(linha, "C cancela");
+    Serial.println(linha);
+  } else {
     mostrarMensagem("Digite HHMM", "Confirme com #");
   }
 
   Serial.println("Digite HHMM e confirme com #. O servo avanca 30 graus no horario do alarme.");
-  Serial.println("* apaga a digitacao. D volta 30 graus por toque. Rearme com o disco vazio.");
+  Serial.println("* limpa os digitos. C sem digitos cancela o alarme.");
+  Serial.println("D com disco vazio: volta 30 graus ou retorna a 180 apos interrupcao.");
 }
 
 void loop() {
+  if (millis() - ultimaLeituraRTC >= 250UL) {
+    ultimaLeituraRTC = millis();
+    horaValidaRTC = lerRTC();
+  }
   lerTeclado();
   atualizarServo();
   verificarHorario();
@@ -240,7 +250,7 @@ bool sincronizarRTCComInternet() {
   WiFi.disconnect();
   WiFi.mode(WIFI_OFF);
 
-  if (!recebeuHora || horaInternet.tm_year + 1900 < 2024) {
+  if (!recebeuHora || horaInternet.tm_year + 1900 < 2024 || horaInternet.tm_year + 1900 > 2099) {
     Serial.println("Falha ao obter hora NTP.");
     return false;
   }
@@ -254,75 +264,119 @@ bool sincronizarRTCComInternet() {
     horaInternet.tm_sec
   );
 
+  if (!dataRTCValida(novaHora)) return false;
   rtc.adjust(novaHora);
   Serial.println("RTC sincronizado com NTP.");
   return true;
 }
 
 bool dataRTCValida(const DateTime& data) {
-  return data.year() >= 2024 &&
-         data.year() <= 2099 &&
-         data.month() >= 1 &&
-         data.month() <= 12 &&
-         data.day() >= 1 &&
-         data.day() <= 31;
+  return data.year() >= 2024 && data.year() <= 2099 &&
+         data.month() >= 1 && data.month() <= 12 &&
+         data.day() >= 1 && data.day() <= 31 &&
+         data.hour() < 24 && data.minute() < 60 && data.second() < 60 &&
+         data.isValid();
 }
 
-bool posicionarServo(byte novaPosicao) {
-  if (!memoriaServoAberta) {
-    mostrarMensagem("ERRO NA MEMORIA", "Reinicie o ESP");
+bool lerRTC() {
+  Wire.beginTransmission(0x68);
+  if (Wire.endTransmission() != 0 || !rtc.isrunning()) return false;
+  const DateTime leitura = rtc.now();
+  if (!dataRTCValida(leitura)) return false;
+  horaLida = leitura;
+  return true;
+}
+
+void restaurarEstado() {
+  falhaMemoria = true;  // Só liberar após validar todos os campos.
+  if (!memoriaServoAberta) return;
+  Estado e = {1, -1, -1, 0, 0};
+  if (memoriaServo.isKey(CHAVE_ESTADO)) {
+    if (memoriaServo.getBytesLength(CHAVE_ESTADO) != sizeof(e) ||
+        memoriaServo.getBytes(CHAVE_ESTADO, &e, sizeof(e)) != sizeof(e)) return;
+  } else if (memoriaServo.isKey(CHAVE_POSICAO_SERVO)) {
+    // A versão anterior só guardava o alvo. Não há como recuperar a agenda antiga.
+    e.alvo = memoriaServo.getUChar(CHAVE_POSICAO_SERVO, 255);
+  }
+  if (e.versao != 1 || e.alvo >= TOTAL_POSICOES || e.pendente > 1 ||
+      e.minutoDoDia < -1 || e.minutoDoDia >= 1440 ||
+      e.dia < -1 || e.dia > 47481) return;  // 31/12/2099
+  horaRemedio = e.minutoDoDia < 0 ? -1 : e.minutoDoDia / 60;
+  minutoRemedio = e.minutoDoDia < 0 ? -1 : e.minutoDoDia % 60;
+  ultimoDiaAlertado = e.dia;
+  posicaoServo = e.alvo;
+  anguloAtualServo = ANGULOS_SERVO[posicaoServo];
+  conferirDisco = e.pendente != 0;
+  falhaMemoria = false;
+  // Não energizar o servo na partida. Um alvo salvo não confirma posição física.
+  Serial.printf("Alvo salvo: %d graus. Conferir disco: %d\n", anguloAtualServo, conferirDisco);
+}
+
+bool gravarEstado(int minutos, int32_t dia, byte alvo, bool pendente) {
+  Estado e = {1, minutos, dia, alvo, pendente ? 1U : 0U};
+  if (falhaMemoria || !memoriaServoAberta ||
+      memoriaServo.putBytes(CHAVE_ESTADO, &e, sizeof(e)) != sizeof(e)) {
+    falhaMemoria = true;
+    mostrarMensagem("ERRO AO SALVAR", "Mov. bloqueado");
     return false;
   }
+  return true;
+}
 
-  if (posicaoServo < TOTAL_POSICOES && anguloAtualServo != ANGULOS_SERVO[posicaoServo]) {
-    mostrarMensagem("Servo em movim.", "Aguarde");
-    return false;
-  }
-
-  // Pode estar desanexado se a tabela mudou e a posicao salva deixou de existir.
-  if (!servo.attached()) {
+bool posicionarServo(byte novaPosicao, int32_t dia) {
+  if (falhaMemoria || emMovimento || novaPosicao >= TOTAL_POSICOES) return false;
+  const int minutos = horaRemedio < 0 ? -1 : horaRemedio * 60 + minutoRemedio;
+  // Reservar antes do primeiro comando físico. Um reinício deixa o disco bloqueado.
+  if (!gravarEstado(minutos, dia, novaPosicao, true)) return false;
+  ultimoDiaAlertado = dia;
+  const bool recuperando = conferirDisco;
+  const bool anexar = !servo.attached();
+  if (anexar) {
     servo.setPeriodHertz(50);
     servo.attach(SERVO_PIN, 500, 2400);
-
     if (!servo.attached()) {
+      conferirDisco = falhaServo = true;
       mostrarMensagem("ERRO NO SERVO", "Confira o pino");
       return false;
     }
-
-    servo.write(anguloAtualServo);
   }
-
-  if (memoriaServo.putUChar(CHAVE_POSICAO_SERVO, novaPosicao) != sizeof(novaPosicao)) {
-    mostrarMensagem("ERRO AO SALVAR", "Tente de novo");
-    return false;
-  }
-
+  // Após interrupção não reproduzir o alvo que ficou pendente.
+  if (recuperando) anguloAtualServo = ANGULOS_SERVO[novaPosicao];
+  if (anexar || recuperando) servo.write(anguloAtualServo);
+  conferirDisco = falhaServo = false;
   posicaoServo = novaPosicao;
+  emMovimento = true;
   ultimoPassoServo = millis();
   Serial.printf("Alvo do servo: %d graus\n", ANGULOS_SERVO[posicaoServo]);
   return true;
 }
 
 void atualizarServo() {
-  if (!servo.attached() || posicaoServo >= TOTAL_POSICOES) {
+  if (!emMovimento) return;
+  if (!servo.attached()) {
+    emMovimento = false;
+    conferirDisco = falhaServo = true;
+    mostrarMensagem("ERRO NO SERVO", "Confira o pino");
     return;
   }
-
   const int alvo = ANGULOS_SERVO[posicaoServo];
   const unsigned long agora = millis();
-  if (anguloAtualServo == alvo || agora - ultimoPassoServo < INTERVALO_PASSO_SERVO) {
+  if (anguloAtualServo == alvo) {
+    if (agora - ultimoPassoServo < 500UL) return;
+    // Só a sequência de comandos terminou. Não há sensor de posição no disco.
+    emMovimento = false;
+    const int minutos = horaRemedio < 0 ? -1 : horaRemedio * 60 + minutoRemedio;
+    gravarEstado(minutos, ultimoDiaAlertado, posicaoServo, false);
     return;
   }
-
+  if (agora - ultimoPassoServo < INTERVALO_PASSO_SERVO) return;
   ultimoPassoServo = agora;
   anguloAtualServo += anguloAtualServo < alvo ? 1 : -1;
   servo.write(anguloAtualServo);
 }
 
 void lerTeclado() {
-  if (alertaAtivo) {
-    return;
-  }
+  if (alertaAtivo || emMovimento || falhaMemoria) return;
 
   char tecla = keypad.getKey();
 
@@ -330,8 +384,32 @@ void lerTeclado() {
     return;
   }
 
-  Serial.print("Tecla pressionada: ");
-  Serial.println(tecla);
+  // O bloqueio de recuperação também deve permitir limpar a digitação anterior.
+  if (tecla == '*' && conferirDisco) {
+    qtdDigitos = 0;
+    horario[0] = '\0';
+    return;
+  }
+  if (tecla == 'C' && qtdDigitos == 0) {
+    if (gravarEstado(-1, ultimoDiaAlertado, posicaoServo, conferirDisco)) {
+      horaRemedio = minutoRemedio = -1;
+      mostrarMensagem("Alarme cancelado", "Digite HHMM");
+    }
+    return;
+  }
+  if (conferirDisco) {
+    // D é uma solicitação explícita de retorno com o disco vazio.
+    if (tecla == 'D' && qtdDigitos == 0) {
+      int32_t dia = ultimoDiaAlertado;
+      // Um retorno manual no minuto do alarme não deve ser seguido de avanço.
+      if (horaValidaRTC && horaLida.hour() == horaRemedio && horaLida.minute() == minutoRemedio) {
+        const int32_t hoje = horaLida.unixtime() / 86400UL;
+        if (hoje > dia) dia = hoje;
+      }
+      if (posicionarServo(0, dia)) mostrarMensagem("Alvo 180 graus", "Confira o disco");
+    }
+    return;
+  }
 
   if (tecla >= '0' && tecla <= '9') {
     if (qtdDigitos < 4) {
@@ -353,19 +431,16 @@ void lerTeclado() {
     confirmarHorario();
   } else if (tecla == 'D' && qtdDigitos == 0) {
     if (posicaoServo == 0) {
-      mostrarMensagem("Servo em 180", "Digite HHMM");
+      mostrarMensagem("Alvo 180 graus", "Digite HHMM");
       return;
     }
 
-    byte novaPosicao = 0;
-    if (posicaoServo < TOTAL_POSICOES) {
-      novaPosicao = posicaoServo - 1;
-    }
+    const byte novaPosicao = posicaoServo - 1;
 
-    if (posicionarServo(novaPosicao)) {
+    if (posicionarServo(novaPosicao, ultimoDiaAlertado)) {
       char linha[17];
-      snprintf(linha, sizeof(linha), "Servo em %d", ANGULOS_SERVO[novaPosicao]);
-      mostrarMensagem(linha, novaPosicao == 0 ? "Servo rearmado" : "D volta 30 graus");
+      snprintf(linha, sizeof(linha), "Alvo %d graus", ANGULOS_SERVO[novaPosicao]);
+      mostrarMensagem(linha, "Confira o disco");
     }
   }
 }
@@ -387,6 +462,7 @@ void confirmarHorario() {
     return;
   }
 
+  horaValidaRTC = lerRTC();
   if (!horaValidaRTC) {
     mostrarMensagem("SEM HORA VALIDA", "Confira WiFi/RTC");
     return;
@@ -397,13 +473,15 @@ void confirmarHorario() {
     return;
   }
 
-  const DateTime agora = rtc.now();
+  const DateTime agora = horaLida;
   const bool alarmeAmanha = hora * 60 + minuto <= agora.hour() * 60 + agora.minute();
 
+  // Um horário novo vale para a próxima ocorrência, nunca retroativamente.
+  const int32_t dia = alarmeAmanha ? int32_t(agora.unixtime() / 86400UL) : -1;
+  if (!gravarEstado(hora * 60 + minuto, dia, posicaoServo, false)) return;
   horaRemedio = hora;
   minutoRemedio = minuto;
-  // Se o minuto escolhido ja comecou, aguarda a proxima ocorrencia.
-  ultimoDiaAlertado = alarmeAmanha ? agora.unixtime() / 86400LL : -1;
+  ultimoDiaAlertado = dia;
 
   char linha[17];
   snprintf(linha, sizeof(linha), "Horario: %02d:%02d", horaRemedio, minutoRemedio);
@@ -413,45 +491,37 @@ void confirmarHorario() {
 }
 
 void verificarHorario() {
-  if (!horaValidaRTC || horaRemedio < 0 || minutoRemedio < 0 || alertaAtivo) {
-    return;
-  }
+  if (!horaValidaRTC || horaRemedio < 0 || minutoRemedio < 0 || alertaAtivo ||
+      emMovimento || falhaMemoria || conferirDisco) return;
 
-  DateTime agora = rtc.now();
-  int64_t diaAtual = agora.unixtime() / 86400LL;
-
+  const DateTime agora = horaLida;
+  const int32_t diaAtual = agora.unixtime() / 86400UL;
   if (agora.hour() != horaRemedio || agora.minute() != minutoRemedio ||
-      diaAtual == ultimoDiaAlertado) {
+      diaAtual <= ultimoDiaAlertado) return;
+
+  const bool fim = posicaoServo == TOTAL_POSICOES - 1;
+  if (fim) {
+    if (!gravarEstado(horaRemedio * 60 + minutoRemedio, diaAtual, posicaoServo, false)) return;
+  } else if (!posicionarServo(posicaoServo + 1, diaAtual)) {
     return;
   }
-
-  // Se o rearme manual estiver em andamento, aguarda o servo neste minuto.
-  if (posicaoServo < TOTAL_POSICOES && anguloAtualServo != ANGULOS_SERVO[posicaoServo]) {
-    return;
-  }
-
   ultimoDiaAlertado = diaAtual;
   alertaAtivo = true;
   inicioAlerta = millis();
   inicioNota = inicioAlerta;
   notaAtual = 0;
 
-  if (posicaoServo >= TOTAL_POSICOES - 1) {
-    Serial.println("Alarme disparou, mas o servo chegou ao fim do curso.");
-    mostrarMensagem("FIM DO CURSO", "Rearme com D");
+  if (fim) {
+    Serial.println("Fim de curso. Sem avanco.");
+    mostrarMensagem("FIM DO CURSO", "D: disco vazio");
     return;
   }
 
-  if (!posicionarServo(posicaoServo + 1)) {
-    Serial.println("Alarme disparou, mas o servo nao avancou.");
-    return;
-  }
-
-  Serial.printf("ALERTA: TOMAR REMEDIO! %02d:%02d\n", agora.hour(), agora.minute());
+  Serial.printf("Alarme do prototipo: %02d:%02d\n", agora.hour(), agora.minute());
 
   lcd.clear();
   lcd.setCursor(0, 0);
-  lcd.print("TOMAR REMEDIO");
+  lcd.print("ALARME DIARIO");
   lcd.setCursor(0, 1);
   lcd.print("Hora: ");
 
@@ -474,7 +544,9 @@ void controlarAlerta() {
   digitalWrite(BUZZER_PIN, LOW);
   alertaAtivo = false;
   Serial.println("Alerta finalizado.");
-  mostrarMensagem("Alerta encerrado", "Alarme diario");
+  if (!falhaMemoria && !conferirDisco && posicaoServo < TOTAL_POSICOES - 1) {
+    mostrarMensagem("Alerta encerrado", "Alarme diario");
+  }
 }
 
 void tocarMelodia(unsigned long agora) {
@@ -533,6 +605,14 @@ void atualizarLCD() {
   }
 
   mensagemAte = 0;
+  if (falhaMemoria || conferirDisco) {
+    lcd.setCursor(0, 0);
+    lcd.print(falhaMemoria ? "ERRO NA MEMORIA " :
+              (falhaServo ? "ERRO NO SERVO   " : "CONFIRA O DISCO "));
+    lcd.setCursor(0, 1);
+    lcd.print(falhaMemoria ? "Mov. bloqueado  " : "D: zerar vazio  ");
+    return;
+  }
 
   if (!horaValidaRTC) {
     lcd.setCursor(0, 0);
@@ -552,7 +632,18 @@ void atualizarLCD() {
     return;
   }
 
-  DateTime agora = rtc.now();
+  if (posicaoServo == TOTAL_POSICOES - 1 && !emMovimento) {
+    lcd.setCursor(0, 0);
+    lcd.print("FIM DO CURSO    ");
+    lcd.setCursor(0, 1);
+    imprimirDoisDigitosLCD(horaLida.hour());
+    lcd.print(":");
+    imprimirDoisDigitosLCD(horaLida.minute());
+    lcd.print(" D: vazio  ");
+    return;
+  }
+
+  const DateTime agora = horaLida;
 
   lcd.setCursor(0, 0);
   imprimirDoisDigitosLCD(agora.day());

@@ -8,10 +8,15 @@ Este histórico compara os sketches preservados no repositório. Os nomes descre
 
 [DispenserArduino.ino](DispenserArduino/DispenserArduino.ino)
 
-- Alarme diário em memória volátil com teclado e LCD.
+- O alarme diário passou da RAM para a memória persistente. A tecla `C` sem digitação cancela o horário salvo.
+- A partida recupera a agenda e o alvo sem comandar o servo. O dia reservado evita repetição do mesmo evento após reinício.
+- Após movimento interrompido, o retorno a 180° exige conferência do disco vazio e comando manual com `D`.
+- Uma falha de gravação bloqueia novos movimentos. A leitura do relógio é verificada durante a execução.
 - Sincronização NTP opcional na inicialização e relógio DS1307.
 - Avanço em passos de 30°, rearme manual com `D` e persistência do índice alvo.
 - Aviso sonoro de cerca de 30 segundos e indicação de fim de curso.
+
+[Ambiente de compilação](docs/montagem.md#compilação-de-referência) · [Resultados simulados e pendências em bancada](docs/testes.md)
 
 ## Variante anterior com LED
 
