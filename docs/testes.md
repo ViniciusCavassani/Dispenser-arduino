@@ -1,6 +1,6 @@
 # Roteiro de verificação em bancada
 
-[Início](../README.md) · [Montagem](montagem.md) · [Acompanhamento dos ensaios](https://github.com/ViniciusCavassani/Dispenser-arduino/issues/3)
+[Início](../README.md) · [Montagem](montagem.md) · [Operação](operacao.md)
 
 **14 de 14 casos aprovados pelo autor** · T01 a T14 do [firmware com servo](../DispenserArduino/DispenserArduino.ino).
 
@@ -12,7 +12,7 @@ Use o disco vazio, com o movimento livre. Não use medicamentos reais nem dados 
 
 Na raiz do repositório, com Linux, um shell POSIX e g++ com suporte a C++11, execute `sh tests/verificar.sh`. O [programa de teste](../tests/dispenser.cpp) inclui o próprio sketch e substitui os periféricos por implementações em memória. A [rotina de execução](../tests/verificar.sh) cria os cabeçalhos temporários e remove o executável ao terminar.
 
-A execução passou para cadastro e cancelamento, reinício no mesmo minuto, relógio atrasado ou inválido, avanço interrompido, retorno manual, seis avanços e fim de curso, falha do servo, falhas de gravação e recuperação do índice antigo. Os testes verificam os comandos gerados. A validação elétrica, o tempo real, a posição do disco e o comportamento do hardware durante uma queda de energia exigem ensaio separado.
+A execução passou para cadastro e cancelamento, reinício no mesmo minuto, relógio atrasado ou inválido, avanço interrompido, retorno manual, seis avanços e fim de curso, falha do servo, falhas de gravação e recuperação do índice antigo. A simulação verifica os comandos gerados pelo programa. As medições elétricas, o tempo real de movimento e a posição física do disco pertencem ao ensaio de bancada.
 
 ## Matriz de casos
 
