@@ -2,13 +2,14 @@
 
 [Início](README.md) · [Roteiro de verificação](docs/testes.md)
 
-A prioridade é entender como o protótipo se comporta em bancada. Estes itens são propostas e dependem de validação.
+Com os 14 casos aprovados pelo autor, o próximo passo é documentar a montagem e os registros de cada ensaio para facilitar a reprodução.
 
 ## 1. Reproduzir a montagem
 
 - [x] Registrar a [compilação de referência](docs/montagem.md#compilação-de-referência) com placa, CLI, core e bibliotecas.
 - [ ] Conferir o inventário e completar o esquema de alimentação a partir da montagem real.
-- [ ] Executar a [matriz de testes](docs/testes.md), começando por [reinício e fim de curso](https://github.com/ViniciusCavassani/Dispenser-arduino/issues/3).
+- [x] Registrar a aprovação do autor nos 14 casos da [matriz de testes](docs/testes.md#matriz-de-casos).
+- [ ] Documentar a placa, a revisão gravada e as observações de [reinício e fim de curso](https://github.com/ViniciusCavassani/Dispenser-arduino/issues/3).
 
 **Critério de conclusão.** Outra pessoa consegue identificar a revisão testada e comparar o observado com o previsto em cada caso.
 
@@ -16,7 +17,7 @@ A prioridade é entender como o protótipo se comporta em bancada. Estes itens s
 
 - [x] Simular a interrupção antes da conclusão do movimento e o reinício após o avanço.
 - [x] Guardar o agendamento, o dia, o alvo e a operação pendente em um registro persistente.
-- [ ] Conferir a referência de tempo em bancada e avaliar como medir a posição física do disco.
+- [ ] Registrar a referência de tempo usada no T09 e avaliar como medir a posição física do disco.
 
 **Critério de conclusão.** Os ensaios físicos registram quais previsões da simulação foram confirmadas e onde houve divergência.
 

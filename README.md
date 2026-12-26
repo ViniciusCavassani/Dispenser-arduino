@@ -24,7 +24,7 @@ Na raiz do repositório, com Linux e g++ instalado, execute o [teste do sketch](
 sh tests/verificar.sh
 ```
 
-A simulação cobre reinício, cancelamento, movimento interrompido, fim de curso e falhas de memória, RTC e servo. A [matriz de bancada](docs/testes.md) registra o que falta confirmar fisicamente.
+A simulação cobre reinício, cancelamento, movimento interrompido, fim de curso e falhas de memória, RTC e servo. O autor aprovou os **14 casos** da [matriz de bancada](docs/testes.md#matriz-de-casos), de T01 a T14.
 
 ## Qual versão abrir?
 
@@ -36,6 +36,10 @@ A simulação cobre reinício, cancelamento, movimento interrompido, fim de curs
 Abra apenas um sketch por vez. Confira [os componentes, a pinagem, as bibliotecas e a preparação](docs/montagem.md) antes de ligar o protótipo.
 
 ## Demonstração
+
+Meu grupo desenvolveu este protótipo no curso técnico de Eletrônica da ETEC. Apresentei o dispenser em funcionamento no TCC.
+
+[Assistir no LinkedIn](https://www.linkedin.com/feed/update/urn:li:activity:7533497085820751872/) · [Abrir o vídeo no GitHub](videos/demonstracao-dispenser.mp4)
 
 1. Com o disco vazio, confira o alinhamento e a hora no LCD. Abra o Monitor Serial em `115200` baud.
 2. Se o visor indicar `14:29`, digite `1430#`. Use `*` para limpar os dígitos em edição. Sem dígitos na tela, `C` cancela o alarme salvo, inclusive após reiniciar.
@@ -110,7 +114,7 @@ Abra o Monitor Serial em `115200` baud para acompanhar a inicialização.
 
 ## Evidências e colaboração
 
-O [firmware compilou para ESP32 Dev Module](docs/montagem.md#compilação-de-referência). Os [testes com periféricos simulados](docs/testes.md#simulação-no-computador) passaram. A foto e o vídeo registram a demonstração do TCC. O [roteiro de testes](docs/testes.md) separa as previsões do código das observações de bancada que ainda precisam ser registradas.
+O [firmware compilou para ESP32 Dev Module](docs/montagem.md#compilação-de-referência). Os [testes com periféricos simulados](docs/testes.md#simulação-no-computador) passaram. A foto e o vídeo registram a demonstração do TCC. Para documentar uma nova execução, use a [ficha de bancada](docs/testes.md#como-registrar-um-resultado).
 
 - [Como contribuir](CONTRIBUTING.md) · [Relatos sensíveis](SECURITY.md)
 - [Próximas etapas](ROADMAP.md) · [Histórico das variantes](CHANGELOG.md)

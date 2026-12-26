@@ -16,7 +16,7 @@ Este histórico compara os sketches preservados no repositório. Os nomes descre
 - Avanço em passos de 30°, rearme manual com `D` e persistência do índice alvo.
 - Aviso sonoro de cerca de 30 segundos e indicação de fim de curso.
 
-[Ambiente de compilação](docs/montagem.md#compilação-de-referência) · [Resultados simulados e pendências em bancada](docs/testes.md)
+[Ambiente de compilação](docs/montagem.md#compilação-de-referência) · [Simulação e aprovação dos 14 casos pelo autor](docs/testes.md)
 
 ## Variante anterior com LED
 
