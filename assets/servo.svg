@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 272" width="1080" height="272" role="img" aria-labelledby="title desc">
+<title id="title">DS1307 • ESP32 • SG90</title><desc id="desc">14:30 • 180° → 150° • 120° • 90° • 60° • 30° • 0°</desc>
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1.2" fill="#233e54"/></pattern></defs>
+<rect x="0" y="0" width="1080" height="272" rx="20" fill="#0d1b2c" stroke="none" stroke-width="2"/>
+<rect x="0" y="0" width="1080" height="272" rx="20" fill="url(#grid)" stroke="none" stroke-width="2"/>
+<text x="54" y="52" font-family="Consolas,DejaVu Sans Mono,monospace" font-size="24" font-weight="600" letter-spacing="0" fill="#afc7dc" text-anchor="start">DS1307</text>
+<rect x="52" y="77" width="242" height="118" rx="13" fill="#193d3d" stroke="#3ea895" stroke-width="2"/>
+<text x="173" y="114" font-family="Consolas,DejaVu Sans Mono,monospace" font-size="21" font-weight="600" letter-spacing="0" fill="#59efcf" text-anchor="middle">ALARME DIARIO</text>
+<text x="173" y="170" font-family="Consolas,DejaVu Sans Mono,monospace" font-size="50" font-weight="600" letter-spacing="0" fill="#f4f9ff" text-anchor="middle">14:30</text>
+<path d="M314 136 H381 m-9 -8 l9 8 -9 8" stroke="#59efcf" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="409" y="75" width="5" height="9" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="409" y="186" width="5" height="9" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="423" y="75" width="5" height="9" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="423" y="186" width="5" height="9" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="437" y="75" width="5" height="9" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="437" y="186" width="5" height="9" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="451" y="75" width="5" height="9" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="451" y="186" width="5" height="9" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="465" y="75" width="5" height="9" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="465" y="186" width="5" height="9" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="479" y="75" width="5" height="9" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="479" y="186" width="5" height="9" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="493" y="75" width="5" height="9" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="493" y="186" width="5" height="9" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="507" y="75" width="5" height="9" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="507" y="186" width="5" height="9" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="521" y="75" width="5" height="9" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="521" y="186" width="5" height="9" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="390" y="94" width="9" height="5" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="535" y="94" width="9" height="5" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="390" y="108" width="9" height="5" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="535" y="108" width="9" height="5" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="390" y="122" width="9" height="5" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="535" y="122" width="9" height="5" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="390" y="136" width="9" height="5" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="535" y="136" width="9" height="5" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="390" y="150" width="9" height="5" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="535" y="150" width="9" height="5" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="390" y="164" width="9" height="5" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="535" y="164" width="9" height="5" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="390" y="178" width="9" height="5" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="535" y="178" width="9" height="5" rx="1" fill="#afc7dc" stroke="none" stroke-width="2"/>
+<rect x="397" y="82" width="140" height="106" rx="10" fill="#172f45" stroke="#6d93ab" stroke-width="2"/>
+<circle cx="411" cy="96" r="3.7" fill="#59efcf" stroke="none" stroke-width="2"/>
+<text x="467.0" y="143.5" font-family="Consolas,DejaVu Sans Mono,monospace" font-size="25" font-weight="600" letter-spacing="0" fill="#f4f9ff" text-anchor="middle">ESP32</text>
+<path d="M551 136 H620 m-9 -8 l9 8 -9 8" stroke="#afc7dc" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M683 216 A145 145 0 0 1 973 216" stroke="#334c63" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M683 216 A145 145 0 0 1 702.4 143.5" stroke="#59efcf" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="683.0" cy="216.0" r="8" fill="#0d1b2c" stroke="#f4f9ff" stroke-width="4"/>
+<text x="638.0" y="224.0" font-family="Consolas,DejaVu Sans Mono,monospace" font-size="22" font-weight="600" letter-spacing="0" fill="#f4f9ff" text-anchor="middle">180°</text>
+<circle cx="702.43" cy="143.5" r="8" fill="#0d1b2c" stroke="#59efcf" stroke-width="4"/>
+<text x="663.5" y="134.0" font-family="Consolas,DejaVu Sans Mono,monospace" font-size="22" font-weight="600" letter-spacing="0" fill="#59efcf" text-anchor="middle">150°</text>
+<circle cx="755.5" cy="90.43" r="8" fill="#0d1b2c" stroke="#afc7dc" stroke-width="4"/>
+<text x="733.0" y="68.1" font-family="Consolas,DejaVu Sans Mono,monospace" font-size="22" font-weight="600" letter-spacing="0" fill="#afc7dc" text-anchor="middle">120°</text>
+<circle cx="828.0" cy="71.0" r="8" fill="#0d1b2c" stroke="#afc7dc" stroke-width="4"/>
+<text x="828.0" y="44.0" font-family="Consolas,DejaVu Sans Mono,monospace" font-size="22" font-weight="600" letter-spacing="0" fill="#afc7dc" text-anchor="middle">90°</text>
+<circle cx="900.5" cy="90.43" r="8" fill="#0d1b2c" stroke="#afc7dc" stroke-width="4"/>
+<text x="923.0" y="68.1" font-family="Consolas,DejaVu Sans Mono,monospace" font-size="22" font-weight="600" letter-spacing="0" fill="#afc7dc" text-anchor="middle">60°</text>
+<circle cx="953.57" cy="143.5" r="8" fill="#0d1b2c" stroke="#afc7dc" stroke-width="4"/>
+<text x="992.5" y="134.0" font-family="Consolas,DejaVu Sans Mono,monospace" font-size="22" font-weight="600" letter-spacing="0" fill="#afc7dc" text-anchor="middle">30°</text>
+<circle cx="973.0" cy="216.0" r="8" fill="#0d1b2c" stroke="#afc7dc" stroke-width="4"/>
+<text x="1018.0" y="224.0" font-family="Consolas,DejaVu Sans Mono,monospace" font-size="22" font-weight="600" letter-spacing="0" fill="#afc7dc" text-anchor="middle">0°</text>
+<path d="M828 216 L703 144" stroke="#59efcf" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="828" cy="216" r="17" fill="#0d1b2c" stroke="#59efcf" stroke-width="5"/>
+<circle cx="828" cy="216" r="5" fill="#59efcf" stroke="none" stroke-width="2"/>
+<text x="840" y="147" font-family="Consolas,DejaVu Sans Mono,monospace" font-size="28" font-weight="600" letter-spacing="0" fill="#ffc56f" text-anchor="middle">−30°</text>
+<text x="462" y="235" font-family="Consolas,DejaVu Sans Mono,monospace" font-size="19" font-weight="600" letter-spacing="0" fill="#afc7dc" text-anchor="middle">SG90  /  GPIO 25</text>
+</svg>
