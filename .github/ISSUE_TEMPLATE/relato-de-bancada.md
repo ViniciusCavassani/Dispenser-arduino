@@ -4,7 +4,7 @@ about: Compare o comportamento observado com um caso do roteiro
 title: "[Bancada] "
 ---
 
-Use somente dados fictícios. Remova credenciais e informações pessoais. Siga SECURITY.md se houver risco ou informação sensível.
+Use somente dados fictícios. Remova credenciais e informações pessoais. Não publique informações sensíveis.
 
 ## Ambiente
 

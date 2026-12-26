@@ -41,5 +41,3 @@ Apresentei o protótipo em funcionamento na ETEC e aprovei os [14 casos do rotei
 ## Documentação técnica
 
 [Componentes e pinagem](docs/montagem.md) · [Operação e diagnóstico](docs/operacao.md) · [Testes e simulação](docs/testes.md)
-
-A [licença MIT](FIRMWARE-LICENSE.md) abrange apenas o código original dos dois firmwares listados.
