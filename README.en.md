@@ -2,20 +2,26 @@
 
 <p align="center">🟢 <strong>Completed and presented as an electronics capstone</strong></p>
 
-My team at ETEC Pirituba and I built a prototype to help older adults follow a medication schedule. At the selected time, the ESP32 sounds a reminder and rotates the wheel to bring the compartment to the opening.
+When a reminder goes off, someone using a pill organizer still has to find the right compartment and take out the pills. For our electronics capstone at ETEC Pirituba, my team and I built an automatic dispenser to make that part of the daily routine easier for older adults.
+
+The device combines an audible reminder with a rotating pill organizer. Pills are sorted into separate compartments ahead of time. At the scheduled time, the dispenser sounds an alert and releases the contents of one compartment into a cup at the front. The person can collect what was set aside for that time without having to open the organizer or choose a compartment.
 
 <p align="center"><code>ESP32</code> &nbsp; <code>C++</code> &nbsp; <code>DS1307</code> &nbsp; <code>I²C</code> &nbsp; <code>SG90</code> &nbsp; <code>3D printing</code></p>
 
 <p align="center"><a href="README.md">Português</a> &nbsp;·&nbsp; <a href="videos/demonstracao-dispenser.mp4">Demo</a> &nbsp;·&nbsp; <a href="DispenserArduino/DispenserArduino.ino">Firmware</a> &nbsp;·&nbsp; <a href="docs/montagem.md">Assembly</a> &nbsp;·&nbsp; <a href="docs/testes.md">Tests</a></p>
 
-## Features
+## How it works
 
-- **Scheduling.** The keypad sets a daily alarm and the LCD shows the time.
-- **Sound and motion.** The buzzer sounds for about 30 seconds. The servo advances the wheel in 30° steps until it reaches the end of its travel.
-- **Timekeeping and storage.** A DS1307 keeps time. The ESP32 saves the schedule and can synchronize the clock over Wi-Fi.
-- **Restart recovery.** The firmware prevents a repeated step for the same event and requests a manual check after an interrupted movement.
+Here is one cycle with the daily alarm set for **2:30 p.m.**
+
+1. **Organizing the wheel.** A 3D-printed wheel sits at the top of the dispenser. Each compartment holds the items for one release. The base supports the contents of the compartments and has an opening directly above the cup.
+2. **Setting the time.** Before 2:30 p.m., the user enters `1430` on the keypad and presses `#` to confirm. The LCD shows the saved time. The user can set the alarm directly on the device without a phone.
+3. **Sounding the alert and releasing the contents.** At 2:30 p.m., the ESP32 activates the buzzer for about 30 seconds and starts the motor. The wheel turns one position until the next compartment lines up with the opening. Gravity carries the contents into the cup below.
+4. **The next day.** The alarm stays set. At 2:30 p.m. the next day, the alert sounds again and the wheel advances to the next compartment. After six steps the wheel reaches the end of its travel. The alarm continues to sound each day, and the wheel must be reset manually.
 
 ## Demonstration
+
+The video shows the keypad in use, then moves to the outlet at the front of the prototype. **Around the 19-second mark**, you can see the contents of the compartment drop into the cup.
 
 [Watch on LinkedIn](https://www.linkedin.com/feed/update/urn:li:activity:7533497085820751872/) · [Open the video on GitHub](videos/demonstracao-dispenser.mp4)
 
@@ -28,13 +34,21 @@ My team at ETEC Pirituba and I built a prototype to help older adults follow a m
 
 </details>
 
+## How the circuit controls the wheel
+
+A DS1307 clock keeps local time. The ESP32 compares that time with the stored alarm. Once the clock is set, the dispenser can run offline. If Wi-Fi is configured, the ESP32 can use it to synchronize the clock.
+
+Adjacent compartments are **30° apart**. The C++ program moves the SG90 servo from 180° to 0° in six 30° steps. The diagram shows the first step in the 2:30 p.m. example.
+
 ![At 14:30 the ESP32 requests a 30° step on GPIO 25, from 180° to 150°.](assets/servo.svg)
 
-In this example, the 14:30 alarm triggers the first of six steps, from 180° to 150°.
+Before moving the wheel, the ESP32 saves the day of the alarm and the target position. This record prevents a second advance if the device restarts during the same minute. If power is lost while the wheel is moving, the display prompts the user to check the wheel manually when power returns.
 
 ## Results and lessons
 
-I demonstrated the working prototype at ETEC and approved all [14 cases in the bench checklist](docs/testes.md#matriz-de-casos). The project combined C++ programming, electronics and 3D modeling. Integrating the servo with the wheel taught me how to relate a commanded angle to the alignment of each compartment.
+We presented the working dispenser at ETEC Pirituba. The prototype passed all [14 bench tests](docs/testes.md#matriz-de-casos), covering keypad input, wheel movement and restart behavior.
+
+One of the most important parts of the project was matching the motor movement to the geometry of the printed wheel. I learned to relate the angle in the code to the position of each compartment and to check that the items had a clear path through the opening on the physical prototype.
 
 > **Educational prototype.** Use an empty wheel or mock items. The device cannot confirm dispensing, dose accuracy or ingestion. Do not use it to manage treatment.
 
