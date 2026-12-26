@@ -45,6 +45,10 @@ Install the ESP32 Arduino core, RTClib, LiquidCrystal_I2C, Keypad and ESP32Servo
 
 ## Run a demonstration
 
+My team built this prototype for our electronics capstone at ETEC. I demonstrated the working dispenser during the project presentation.
+
+[Watch on LinkedIn](https://www.linkedin.com/feed/update/urn:li:activity:7533497085820751872/) · [Open the video on GitHub](videos/demonstracao-dispenser.mp4)
+
 1. Check the clock and wheel alignment. At 14:29, enter `1430#`. Use `*` to clear typed digits. With no digits pending, `C` cancels the saved schedule.
 2. Watch for the LCD message, about 30 seconds of beeps and a single 30° advance if travel remains. The keypad is disabled during the alert and while the servo is moving.
 3. After the alert, empty the wheel. With no digits pending, press `D` once to move back one position. Wait for motion to finish.

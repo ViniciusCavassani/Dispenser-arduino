@@ -4,7 +4,7 @@
 
 **14 de 14 casos aprovados pelo autor** · T01 a T14 do [firmware com servo](../DispenserArduino/DispenserArduino.ino).
 
-A coluna **Bancada** registra a aprovação informada pelo autor do protótipo. A coluna **Resposta esperada** descreve o critério de cada caso. Os registros individuais de execução, a identificação da placa e a revisão gravada no ensaio não acompanham esta matriz.
+O autor confirmou o funcionamento do protótipo e compartilhou o [vídeo do dispenser no LinkedIn](https://www.linkedin.com/feed/update/urn:li:activity:7533497085820751872/). A coluna **Bancada** registra a aprovação informada pelo autor. A coluna **Resposta esperada** descreve o critério de cada caso. Os registros individuais de execução, a identificação da placa e a revisão gravada no ensaio não acompanham esta matriz.
 
 Use o disco vazio, com o movimento livre. Não use medicamentos reais nem dados pessoais. Interrompa o teste em caso de travamento, desalinhamento ou aquecimento anormal.
 

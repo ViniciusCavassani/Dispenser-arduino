@@ -37,6 +37,10 @@ Abra apenas um sketch por vez. Confira [os componentes, a pinagem, as biblioteca
 
 ## Demonstração
 
+Meu grupo desenvolveu este protótipo no curso técnico de Eletrônica da ETEC. Apresentei o dispenser em funcionamento no TCC.
+
+[Assistir no LinkedIn](https://www.linkedin.com/feed/update/urn:li:activity:7533497085820751872/) · [Abrir o vídeo no GitHub](videos/demonstracao-dispenser.mp4)
+
 1. Com o disco vazio, confira o alinhamento e a hora no LCD. Abra o Monitor Serial em `115200` baud.
 2. Se o visor indicar `14:29`, digite `1430#`. Use `*` para limpar os dígitos em edição. Sem dígitos na tela, `C` cancela o alarme salvo, inclusive após reiniciar.
 3. Às 14h30, observe separadamente o LCD, o aviso sonoro de cerca de 30 segundos e o movimento do disco. O teclado fica inativo durante o alerta e durante o movimento.
