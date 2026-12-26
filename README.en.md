@@ -73,5 +73,3 @@ The daily alarm survives a restart. A new time at or before the current minute s
 **Interrupted movement.** If the LCD shows `CONFIRA O DISCO`, automatic movement is blocked. Inspect the empty wheel and check that it can move freely. In this state `D` requests a full return to 180°. Check alignment by eye. There is no position sensor.
 
 </details>
-
-The [MIT license](FIRMWARE-LICENSE.md) covers only original code in the two listed firmware files.
