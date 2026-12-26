@@ -14,7 +14,7 @@ Neste TCC, o ESP32 compara um horário digitado no teclado com a hora de um DS13
 
 | Versão | O que ela faz |
 | --- | --- |
-| [DispenserArduino.ino](DispenserArduino/DispenserArduino.ino) | Versão descrita neste guia. Controla o servo e o buzzer, aceita sincronização NTP opcional e mantém um alarme diário enquanto o ESP32 permanece ligado. |
+| [DispenserArduino.ino](DispenserArduino/DispenserArduino.ino) | Versão descrita neste guia. Controla o servo e o buzzer, aceita sincronização NTP opcional e guarda um alarme diário na memória do ESP32. |
 | [dispenser.ino](dispenser/dispenser.ino) | Versão anterior com LED. Limpa o horário após o alerta. |
 
 Abra apenas um sketch por vez. Confira [os componentes, a pinagem, as bibliotecas e a preparação](docs/montagem.md) antes de ligar o protótipo.
@@ -22,9 +22,11 @@ Abra apenas um sketch por vez. Confira [os componentes, a pinagem, as biblioteca
 ## Demonstração
 
 1. Com o disco vazio, confira o alinhamento e a hora no LCD. Abra o Monitor Serial em `115200` baud.
-2. Se o visor indicar `14:29`, digite `1430#`. A tecla `*` limpa os dígitos em edição.
-3. Às 14h30, observe separadamente o LCD, o aviso sonoro de cerca de 30 segundos e o movimento do disco. O teclado fica inativo durante o alerta.
+2. Se o visor indicar `14:29`, digite `1430#`. Use `*` para limpar os dígitos em edição. Sem dígitos na tela, `C` cancela o alarme salvo, inclusive após reiniciar.
+3. Às 14h30, observe separadamente o LCD, o aviso sonoro de cerca de 30 segundos e o movimento do disco. O teclado fica inativo durante o alerta e durante o movimento.
 4. Depois do alerta, confirme que o disco está vazio. Sem dígitos em edição, pressione `D` para voltar uma posição. Aguarde o movimento terminar antes de repetir.
+
+**Se aparecer `CONFIRA O DISCO`**, o movimento anterior pode ter sido interrompido. O avanço automático fica bloqueado. Inspecione o mecanismo e só pressione `D` com o disco vazio, livre para retornar a 180°. Nesse caso, a tecla pede o retorno completo. Confira o alinhamento antes de continuar a demonstração.
 
 ## Como os módulos se comunicam
 
@@ -33,7 +35,7 @@ flowchart TD
     K["Teclado 4×4"] -->|HHMM| E["ESP32"]
     N["NTP opcional"] -->|Wi-Fi| E
     E <-->|I²C| R["RTC DS1307"]
-    E <-->|Índice alvo| P["Preferences"]
+    E <-->|Agenda, dia e alvo| P["Preferences"]
     E -->|I²C| L["LCD 16×2"]
     E -->|GPIO 26| B["Buzzer"]
     E -->|GPIO 25| S["Servo SG90"]
@@ -45,11 +47,13 @@ flowchart TD
 | Estado | Onde fica | Após reiniciar |
 | --- | --- | --- |
 | Data e hora | RTC DS1307 | O programa tenta sincronizar por NTP se a rede estiver configurada. Na falta de sincronização, verifica o relógio local. |
-| Horário do alarme e último dia alertado | Memória volátil | É preciso cadastrar o horário novamente. |
-| Índice alvo do servo | `Preferences` | O firmware lê o índice e volta a comandar o ângulo correspondente. |
+| Horário e último dia reservado | `Preferences` | Recupera o alarme. O mesmo agendamento não dispara de novo no dia já reservado. |
+| Agenda, dia e alvo do servo | `Preferences` | O firmware lê o índice e volta a comandar o ângulo correspondente. |
 | Posição física do disco | Mecanismo | Confira o alinhamento visualmente. O sistema não mede a posição real. |
 
-O servo percorre sete posições, de 180° a 0°, em passos de 30°. São **seis avanços** a partir do início do curso. O firmware grava o novo alvo antes de concluir o movimento. Se houver uma interrupção, o valor gravado sozinho não comprova que o disco chegou ao destino.
+O servo percorre sete posições, de 180° a 0°, em passos de 30°. São **seis avanços** a partir do início do curso. O firmware reserva o dia e o alvo antes de acionar o servo. Só libera a próxima operação após concluir a sequência de comandos. O disparo exige uma leitura válida durante o minuto agendado. Não há compensação de minutos perdidos.
+
+Ao atualizar uma placa com a versão anterior, o firmware lê o índice válido guardado em `posicao30`. Cadastre o horário uma vez após a atualização porque a versão anterior só gravava o índice. A nova versão salva o conjunto em `estadoV1` na memória não volátil (NVS).
 
 ## Comportamento esperado
 
@@ -59,7 +63,7 @@ O servo percorre sete posições, de 180° a 0°, em passos de 30°. São **seis
 | Novo horário igual ao minuto atual ou anterior a ele | Programa o primeiro alerta para o dia seguinte. |
 | Mesmo horário já cadastrado | Exibe `Horario ja salvo` e mantém o cadastro anterior. |
 | Menos de quatro dígitos ou horário fora da faixa | Solicita quatro dígitos ou rejeita o valor. |
-| Fim do curso em 0° | Emite o aviso, mostra `FIM DO CURSO` e mantém o servo em 0°. |
+| Fim do curso em 0° | Emite o aviso, mostra `FIM DO CURSO` e não envia outro avanço. |
 | RTC ausente na partida | Exibe `ERRO NO RTC` e interrompe a inicialização. |
 
 ## Diagnóstico
@@ -73,12 +77,14 @@ Abra o Monitor Serial em `115200` baud para acompanhar a inicialização.
 | LCD sem texto | Confira o endereço I²C, as ligações e o ajuste de contraste do módulo. |
 | Servo gira, mas o compartimento fica fora da abertura | Confira o encaixe do braço do servo e o alinhamento do disco antes de repetir a demonstração. |
 | `FIM DO CURSO` | Rearme o disco vazio com `D` antes de esperar outro avanço. |
+| `CONFIRA O DISCO` ou `ERRO NO SERVO` | Confira o conjunto com o disco vazio e corrija a falha antes de pedir o retorno completo com `D`. |
+| `ERRO NA MEMORIA` ou `ERRO AO SALVAR` | O movimento fica bloqueado. Confira os registros da placa e preserve os dados antes de intervir na memória. |
 
 ## Evidências e colaboração
 
-A foto e o vídeo registram a demonstração do TCC. O [roteiro de testes](docs/testes.md) separa as previsões do código das observações de bancada que ainda precisam ser registradas.
+O [firmware compilou para ESP32 Dev Module](docs/montagem.md#compilação-de-referência). Os [testes com periféricos simulados](docs/testes.md#simulação-no-computador) passaram. A foto e o vídeo registram a demonstração do TCC. O [roteiro de testes](docs/testes.md) separa as previsões do código das observações de bancada que ainda precisam ser registradas.
 
 - [Como contribuir](CONTRIBUTING.md) · [Relatos sensíveis](SECURITY.md)
 - [Próximas etapas](ROADMAP.md) · [Histórico das variantes](CHANGELOG.md)
 
-Verifique o escopo de qualquer licença na revisão que você pretende reutilizar. Os arquivos de mídia e os projetos mecânicos têm autoria e permissões próprias.
+A [licença MIT](FIRMWARE-LICENSE.md) cobre apenas o código original dos dois sketches listados. Documentos, mídia e projetos mecânicos ficam fora desse escopo.

@@ -29,13 +29,19 @@ Install the ESP32 Arduino core, RTClib, LiquidCrystal_I2C, Keypad and ESP32Servo
 
 ## Run a demonstration
 
-1. Check the clock and wheel alignment. At 14:29, enter `1430#`. Use `*` to clear digits.
-2. Watch for the LCD message, about 30 seconds of beeps and a single 30° advance if travel remains. The keypad is disabled during the alert.
+1. Check the clock and wheel alignment. At 14:29, enter `1430#`. Use `*` to clear typed digits. With no digits pending, `C` cancels the saved schedule.
+2. Watch for the LCD message, about 30 seconds of beeps and a single 30° advance if travel remains. The keypad is disabled during the alert and while the servo is moving.
 3. After the alert, empty the wheel. With no digits pending, press `D` once to move back one position. Wait for motion to finish.
 
-The daily alarm stays in RAM. A new time at or before the current minute starts the next day. At 0° the alarm still sounds without further advance.
+The daily alarm survives a restart. A new time at or before the current minute starts the next day. At 0° the alarm still sounds without further advance.
 
-**Restart behavior.** Preferences stores the target index before motion finishes. A restart restores the target and clears the alarm. Inspect actual alignment separately. The controller has no physical position feedback.
+**Restart behavior.** Preferences stores the schedule, reserved day, target and pending flag together. A restart restores the data without issuing a startup position command. The same scheduled event cannot repeat on an already reserved day. The controller requires a valid clock during the selected minute and skips missed minutes. When upgrading from the earlier servo version, enter the schedule once. Only its saved target index can be migrated.
+
+**Interrupted movement.** If the LCD shows `CONFIRA O DISCO`, automatic movement is blocked. Inspect the empty wheel and check that it can move freely. In this state `D` requests a full return to 180°. Check alignment by eye. There is no position sensor.
+
+The sketch compiled with Arduino-ESP32 2.0.17 for ESP32 Dev Module. LiquidCrystal I2C 1.1.2 declares AVR support and produced a warning. Run `sh tests/verificar.sh` with a C++11 compiler on Linux for the simulated tests. Physical validation remains pending.
+
+The [MIT license](FIRMWARE-LICENSE.md) covers only the original firmware code in the two listed sketches.
 
 ## Project notes in Portuguese
 

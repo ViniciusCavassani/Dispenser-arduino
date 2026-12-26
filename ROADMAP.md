@@ -6,19 +6,19 @@ A prioridade é entender como o protótipo se comporta em bancada. Estes itens s
 
 ## 1. Reproduzir a montagem
 
-- [ ] Registrar uma compilação com modelo da placa e versões da IDE, do core e das bibliotecas.
+- [x] Registrar a [compilação de referência](docs/montagem.md#compilação-de-referência) com placa, CLI, core e bibliotecas.
 - [ ] Conferir o inventário e completar o esquema de alimentação a partir da montagem real.
 - [ ] Executar a [matriz de testes](docs/testes.md), começando por [reinício e fim de curso](https://github.com/ViniciusCavassani/Dispenser-arduino/issues/3).
 
 **Critério de conclusão.** Outra pessoa consegue identificar a revisão testada e comparar o observado com o previsto em cada caso.
 
-## 2. Estudar a recuperação de estado
+## 2. Validar a recuperação de estado
 
-- [ ] Descrever o comportamento desejado se a energia faltar antes, durante ou depois do movimento.
-- [ ] Definir como guardar o agendamento e o último evento sem repetir um comando na reinicialização.
-- [ ] Avaliar como detectar perda da referência de tempo ou divergência entre alvo e posição física.
+- [x] Simular a interrupção antes da conclusão do movimento e o reinício após o avanço.
+- [x] Guardar o agendamento, o dia, o alvo e a operação pendente em um registro persistente.
+- [ ] Conferir a referência de tempo em bancada e avaliar como medir a posição física do disco.
 
-**Critério de conclusão.** Cada cenário tem um estado esperado, uma condição de interrupção e um teste correspondente antes de mudar o firmware.
+**Critério de conclusão.** Os ensaios físicos registram quais previsões da simulação foram confirmadas e onde houve divergência.
 
 ## 3. Facilitar a reprodução do mecanismo
 

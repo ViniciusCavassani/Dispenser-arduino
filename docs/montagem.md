@@ -48,4 +48,19 @@ A tabela registra sinais lógicos. Antes da montagem, verifique a compatibilidad
 - **Sem RTC** — o firmware interrompe a partida se não encontrar o DS1307. A sincronização de rede também depende da presença do RTC.
 - **Sem hora válida** — diferencie um módulo presente com hora incorreta de um módulo que não responde. Revise o estado do relógio e a configuração de rede.
 
-A versão exata da IDE, do core e das bibliotecas usadas na demonstração não está fixada no repositório. Registre esses dados ao reproduzir a montagem.
+## Compilação de referência
+
+Compilação concluída sem gravar uma placa. Este ambiente documenta a verificação do código atual. As versões usadas no vídeo original permanecem desconhecidas.
+
+| Ferramenta ou biblioteca | Versão ou configuração |
+| --- | --- |
+| Arduino CLI | 1.6.1 |
+| ESP32 Dev Module | Arduino-ESP32 2.0.17, partição padrão |
+| RTClib e Adafruit BusIO | 2.1.4 e 1.17.4 |
+| LiquidCrystal I2C | 1.1.2 |
+| Keypad | 3.1.1 |
+| ESP32Servo | 1.2.1 |
+
+Na raiz do repositório, com as dependências instaladas, execute `arduino-cli compile --fqbn esp32:esp32:esp32 DispenserArduino`. O programa ocupou 781.425 dos 1.310.720 bytes disponíveis. A biblioteca LiquidCrystal I2C declara suporte à arquitetura AVR e gerou um aviso no ESP32. A leitura do visor continua pendente de teste físico.
+
+Para reproduzir falhas de memória e interrupções de movimento sem desligar a placa, execute os [testes simulados](testes.md#simulação-no-computador).
