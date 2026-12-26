@@ -24,7 +24,7 @@ On Linux with g++ installed, run the [sketch tests](tests/dispenser.cpp) from th
 sh tests/verificar.sh
 ```
 
-The simulation covers restarts, cancellation, interrupted motion, end of travel and memory, clock and servo failures. The [bench checklist](docs/testes.md) tracks physical verification.
+The simulation covers restarts, cancellation, interrupted motion, end of travel and memory, clock and servo failures. The prototype author approved **all 14 cases** in the [bench checklist](docs/testes.md#matriz-de-casos), T01 through T14.
 
 ## Choose a sketch
 
@@ -55,7 +55,7 @@ The daily alarm survives a restart. A new time at or before the current minute s
 
 **Interrupted movement.** If the LCD shows `CONFIRA O DISCO`, automatic movement is blocked. Inspect the empty wheel and check that it can move freely. In this state `D` requests a full return to 180°. Check alignment by eye. There is no position sensor.
 
-The sketch compiled with Arduino-ESP32 2.0.17 for ESP32 Dev Module. LiquidCrystal I2C 1.1.2 declares AVR support and produced a warning. Physical validation remains pending.
+The sketch compiled with Arduino-ESP32 2.0.17 for ESP32 Dev Module. LiquidCrystal I2C 1.1.2 declares AVR support and produced a warning. The [test record](docs/testes.md) distinguishes the author’s approval from the automated checks.
 
 The [MIT license](FIRMWARE-LICENSE.md) covers only the original firmware code in the two listed sketches.
 

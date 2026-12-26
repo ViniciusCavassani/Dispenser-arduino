@@ -61,6 +61,6 @@ Compilação concluída sem gravar uma placa. Este ambiente documenta a verifica
 | Keypad | 3.1.1 |
 | ESP32Servo | 1.2.1 |
 
-Na raiz do repositório, com as dependências instaladas, execute `arduino-cli compile --fqbn esp32:esp32:esp32 DispenserArduino`. O programa ocupou 781.425 dos 1.310.720 bytes disponíveis. A biblioteca LiquidCrystal I2C declara suporte à arquitetura AVR e gerou um aviso no ESP32. A leitura do visor continua pendente de teste físico.
+Na raiz do repositório, com as dependências instaladas, execute `arduino-cli compile --fqbn esp32:esp32:esp32 DispenserArduino`. O programa ocupou 781.425 dos 1.310.720 bytes disponíveis. A biblioteca LiquidCrystal I2C declara suporte à arquitetura AVR e gerou um aviso no ESP32. Os casos que envolvem o visor constam na [matriz aprovada pelo autor](testes.md#matriz-de-casos).
 
 Para reproduzir falhas de memória e interrupções de movimento sem desligar a placa, execute os [testes simulados](testes.md#simulação-no-computador).
