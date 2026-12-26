@@ -1,14 +1,30 @@
-# ESP32 medication dispenser
+<h1 align="center">ESP32 medication dispenser</h1>
 
-[Português](README.md) · [Watch the prototype](videos/demonstracao-dispenser.mp4) · [Firmware](DispenserArduino/DispenserArduino.ino)
+<p align="center">A keypad schedule triggers a buzzer and advances a 3D-printed wheel.</p>
 
-This technical capstone pairs a keypad alarm with a 3D-printed wheel. An ESP32 reads a DS1307 clock and commands a servo when the selected minute arrives.
+<p align="center"><a href="README.md">Português</a> &nbsp;·&nbsp; <a href="videos/demonstracao-dispenser.mp4">Watch demo</a> &nbsp;·&nbsp; <a href="DispenserArduino/DispenserArduino.ino">Firmware</a> &nbsp;·&nbsp; <a href="docs/montagem.md">Assembly</a> &nbsp;·&nbsp; <a href="docs/testes.md">Tests</a> &nbsp;·&nbsp; <a href="ROADMAP.md">Roadmap</a></p>
+
+<p align="center"><code>ESP32</code> &nbsp; <code>DS1307</code> &nbsp; <code>SG90</code> &nbsp; <code>I²C</code> &nbsp; <code>NVS</code></p>
 
 > **Educational prototype.** Use an empty wheel or mock items. The device cannot confirm dispensing, dose accuracy or ingestion. Do not use it to manage treatment.
 
-![Top view of the printed wheel](images/dispenser-atual.jpg)
+## From schedule to motion
 
-[Electronics](images/prototipo-eletronico.jpg) · [Blender model](images/modelo-3d-blender.jpg) · [Printed part](images/disco-organizador-3d.jpg)
+In this capstone example, enter `1430#` at 14:29. One minute later the ESP32 reads the DS1307, records the pending step and requests 150° from a starting angle of 180°. The wheel has six 30° advances.
+
+![At 14:30 the ESP32 requests a 30° step on GPIO 25, from 180° to 150°.](assets/servo.svg)
+
+**What happens during a power cut?** On restart, the ESP32 restores the alarm. An unfinished movement blocks automatic advance until manual inspection. There is no position sensor.
+
+## Test without hardware
+
+On Linux with g++ installed, run the [sketch tests](tests/dispenser.cpp) from the repository root.
+
+```sh
+sh tests/verificar.sh
+```
+
+The simulation covers restarts, cancellation, interrupted motion, end of travel and memory, clock and servo failures. The [bench checklist](docs/testes.md) tracks physical verification.
 
 ## Choose a sketch
 
@@ -39,10 +55,23 @@ The daily alarm survives a restart. A new time at or before the current minute s
 
 **Interrupted movement.** If the LCD shows `CONFIRA O DISCO`, automatic movement is blocked. Inspect the empty wheel and check that it can move freely. In this state `D` requests a full return to 180°. Check alignment by eye. There is no position sensor.
 
-The sketch compiled with Arduino-ESP32 2.0.17 for ESP32 Dev Module. LiquidCrystal I2C 1.1.2 declares AVR support and produced a warning. Run `sh tests/verificar.sh` with a C++11 compiler on Linux for the simulated tests. Physical validation remains pending.
+The sketch compiled with Arduino-ESP32 2.0.17 for ESP32 Dev Module. LiquidCrystal I2C 1.1.2 declares AVR support and produced a warning. Physical validation remains pending.
 
 The [MIT license](FIRMWARE-LICENSE.md) covers only the original firmware code in the two listed sketches.
+
+<details>
+<summary>View the physical prototype, electronics and 3D model</summary>
+
+![Top view of the printed wheel](images/dispenser-atual.jpg)
+
+[Electronics](images/prototipo-eletronico.jpg) · [Blender model](images/modelo-3d-blender.jpg) · [Printed part](images/disco-organizador-3d.jpg)
+
+</details>
 
 ## Project notes in Portuguese
 
 [Assembly](docs/montagem.md) · [Test matrix](docs/testes.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Reporting sensitive issues](SECURITY.md) · [Change history](CHANGELOG.md)
+
+---
+
+<p align="center"><a href="https://github.com/ViniciusCavassani">Vinicius Cavassani</a> &nbsp;·&nbsp; <a href="https://github.com/ViniciusCavassani/carrinho-esp32-controle-remoto/blob/main/README.en.md">ESP32 car</a> &nbsp;·&nbsp; <a href="https://github.com/ViniciusCavassani/Dispenser-arduino/issues/new/choose">Open an issue</a></p>

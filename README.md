@@ -1,14 +1,30 @@
-# Dispenser de medicamentos com ESP32
+<h1 align="center">Dispenser de medicamentos com ESP32</h1>
 
-[English](README.en.md) · [Demonstração em vídeo](videos/demonstracao-dispenser.mp4) · [Montagem](docs/montagem.md) · [Testes](docs/testes.md) · [Próximas etapas](ROADMAP.md)
+<p align="center">Um horário digitado no teclado aciona o aviso sonoro e o avanço de um disco impresso em 3D.</p>
 
-Neste TCC, o ESP32 compara um horário digitado no teclado com a hora de um DS1307. No minuto programado, o protótipo emite um aviso sonoro e comanda o avanço de um disco impresso em 3D, se ainda houver curso disponível.
+<p align="center"><a href="README.en.md">English</a> &nbsp;·&nbsp; <a href="videos/demonstracao-dispenser.mp4">Ver vídeo</a> &nbsp;·&nbsp; <a href="DispenserArduino/DispenserArduino.ino">Firmware</a> &nbsp;·&nbsp; <a href="docs/montagem.md">Montagem</a> &nbsp;·&nbsp; <a href="docs/testes.md">Testes</a> &nbsp;·&nbsp; <a href="ROADMAP.md">Roadmap</a></p>
+
+<p align="center"><code>ESP32</code> &nbsp; <code>DS1307</code> &nbsp; <code>SG90</code> &nbsp; <code>I²C</code> &nbsp; <code>NVS</code></p>
 
 > **Uso educacional.** Demonstre o mecanismo vazio ou com itens cenográficos. O protótipo não confirma a liberação, a dose nem a ingestão de medicamentos. Não o use para conduzir um tratamento.
 
-[![Disco compartimentado do protótipo visto de cima](images/dispenser-atual.jpg)](videos/demonstracao-dispenser.mp4)
+## Do horário ao movimento
 
-[Modelo no Blender](images/modelo-3d-blender.jpg) · [Circuito em protoboard](images/prototipo-eletronico.jpg) · [Disco impresso](images/disco-organizador-3d.jpg)
+No meu TCC, a sequência começa no teclado. Se o disco estiver em 180°, digite `1430#` às 14h29. Um minuto depois, o ESP32 lê a hora no DS1307, reserva o avanço na memória e comanda o servo de 180° para 150°. O disco tem seis avanços de 30° até o fim do curso.
+
+![Exemplo às 14h30. O ESP32 comanda o SG90 no GPIO 25 de 180° a 150°.](assets/servo.svg)
+
+**E se faltar energia durante o movimento?** O sistema recupera o horário e bloqueia o avanço automático se encontrar uma operação pendente. O alvo salvo não garante a posição física do disco.
+
+## Testar sem o protótipo
+
+Na raiz do repositório, com Linux e g++ instalado, execute o [teste do sketch](tests/dispenser.cpp).
+
+```sh
+sh tests/verificar.sh
+```
+
+A simulação cobre reinício, cancelamento, movimento interrompido, fim de curso e falhas de memória, RTC e servo. A [matriz de bancada](docs/testes.md) registra o que falta confirmar fisicamente.
 
 ## Qual versão abrir?
 
@@ -27,6 +43,15 @@ Abra apenas um sketch por vez. Confira [os componentes, a pinagem, as biblioteca
 4. Depois do alerta, confirme que o disco está vazio. Sem dígitos em edição, pressione `D` para voltar uma posição. Aguarde o movimento terminar antes de repetir.
 
 **Se aparecer `CONFIRA O DISCO`**, o movimento anterior pode ter sido interrompido. O avanço automático fica bloqueado. Inspecione o mecanismo e só pressione `D` com o disco vazio, livre para retornar a 180°. Nesse caso, a tecla pede o retorno completo. Confira o alinhamento antes de continuar a demonstração.
+
+<details>
+<summary>Ver fotos do protótipo, modelo 3D e demonstração</summary>
+
+[![Disco compartimentado do protótipo visto de cima](images/dispenser-atual.jpg)](videos/demonstracao-dispenser.mp4)
+
+[Modelo no Blender](images/modelo-3d-blender.jpg) · [Circuito em protoboard](images/prototipo-eletronico.jpg) · [Disco impresso](images/disco-organizador-3d.jpg)
+
+</details>
 
 ## Como os módulos se comunicam
 
@@ -51,7 +76,7 @@ flowchart TD
 | Agenda, dia e alvo do servo | `Preferences` | O firmware lê o índice e volta a comandar o ângulo correspondente. |
 | Posição física do disco | Mecanismo | Confira o alinhamento visualmente. O sistema não mede a posição real. |
 
-O servo percorre sete posições, de 180° a 0°, em passos de 30°. São **seis avanços** a partir do início do curso. O firmware reserva o dia e o alvo antes de acionar o servo. Só libera a próxima operação após concluir a sequência de comandos. O disparo exige uma leitura válida durante o minuto agendado. Não há compensação de minutos perdidos.
+O firmware reserva o dia e o alvo antes de acionar o servo. Só libera a próxima operação após concluir a sequência de comandos. O disparo exige uma leitura válida durante o minuto agendado. Não há compensação de minutos perdidos.
 
 Ao atualizar uma placa com a versão anterior, o firmware lê o índice válido guardado em `posicao30`. Cadastre o horário uma vez após a atualização porque a versão anterior só gravava o índice. A nova versão salva o conjunto em `estadoV1` na memória não volátil (NVS).
 
@@ -66,7 +91,8 @@ Ao atualizar uma placa com a versão anterior, o firmware lê o índice válido 
 | Fim do curso em 0° | Emite o aviso, mostra `FIM DO CURSO` e não envia outro avanço. |
 | RTC ausente na partida | Exibe `ERRO NO RTC` e interrompe a inicialização. |
 
-## Diagnóstico
+<details>
+<summary>Diagnóstico pelo LCD e Monitor Serial</summary>
 
 Abra o Monitor Serial em `115200` baud para acompanhar a inicialização.
 
@@ -80,6 +106,8 @@ Abra o Monitor Serial em `115200` baud para acompanhar a inicialização.
 | `CONFIRA O DISCO` ou `ERRO NO SERVO` | Confira o conjunto com o disco vazio e corrija a falha antes de pedir o retorno completo com `D`. |
 | `ERRO NA MEMORIA` ou `ERRO AO SALVAR` | O movimento fica bloqueado. Confira os registros da placa e preserve os dados antes de intervir na memória. |
 
+</details>
+
 ## Evidências e colaboração
 
 O [firmware compilou para ESP32 Dev Module](docs/montagem.md#compilação-de-referência). Os [testes com periféricos simulados](docs/testes.md#simulação-no-computador) passaram. A foto e o vídeo registram a demonstração do TCC. O [roteiro de testes](docs/testes.md) separa as previsões do código das observações de bancada que ainda precisam ser registradas.
@@ -88,3 +116,7 @@ O [firmware compilou para ESP32 Dev Module](docs/montagem.md#compilação-de-ref
 - [Próximas etapas](ROADMAP.md) · [Histórico das variantes](CHANGELOG.md)
 
 A [licença MIT](FIRMWARE-LICENSE.md) cobre apenas o código original dos dois sketches listados. Documentos, mídia e projetos mecânicos ficam fora desse escopo.
+
+---
+
+<p align="center"><a href="https://github.com/ViniciusCavassani">Vinicius Cavassani</a> &nbsp;·&nbsp; <a href="https://github.com/ViniciusCavassani/carrinho-esp32-controle-remoto">Carrinho com ESP32</a> &nbsp;·&nbsp; <a href="https://github.com/ViniciusCavassani/Dispenser-arduino/issues/new/choose">Abrir issue</a></p>
