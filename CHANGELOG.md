@@ -1,8 +1,8 @@
 # Histórico das variantes
 
-[Início](README.md) · [Próximas etapas](ROADMAP.md)
+[Início](README.md) · [Operação do dispenser](docs/operacao.md)
 
-Este histórico compara os sketches preservados no repositório. Os nomes descrevem variantes, sem atribuir datas ou números de lançamento.
+O projeto começou com um aviso por LED. Na versão com servo e buzzer, o ESP32 passou a coordenar o aviso sonoro e o avanço do disco impresso em 3D.
 
 ## Variante com servo e buzzer
 
@@ -24,7 +24,3 @@ Este histórico compara os sketches preservados no repositório. Os nomes descre
 
 - Entrada de horário pelo teclado, RTC, LCD e alerta visual por LED.
 - Limpeza do horário depois do alerta.
-
-## Registro das próximas alterações
-
-Ao publicar uma nova revisão, informe o commit, o que mudou no comportamento, os testes realizados e as limitações que permaneceram. Separe alterações de documentação das alterações de firmware.

@@ -1,6 +1,6 @@
 # Como contribuir
 
-[Visão geral](README.md) · [Roteiro de verificação](docs/testes.md) · [Próximas etapas](ROADMAP.md)
+[Visão geral](README.md) · [Roteiro de verificação](docs/testes.md) · [Operação](docs/operacao.md)
 
 Um relato de teste bem documentado já ajuda. Escolha um caso da matriz ou uma dúvida de montagem. Confira as [issues existentes](https://github.com/ViniciusCavassani/Dispenser-arduino/issues) antes de abrir outra.
 

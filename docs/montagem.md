@@ -1,10 +1,10 @@
 # Montagem do protótipo
 
-[Visão geral](../README.md) · [Firmware com servo](../DispenserArduino/DispenserArduino.ino) · [Roteiro de testes](testes.md)
+[Visão geral](../README.md) · [Firmware com servo](../DispenserArduino/DispenserArduino.ino) · [Operação](operacao.md) · [Testes](testes.md)
 
 ## Inventário de referência
 
-A tabela descreve a montagem documentada. Os modelos exatos da fonte, da placa e de alguns módulos ainda precisam ser registrados.
+A tabela organiza os componentes da montagem por função. Para reproduzir o circuito, confira a pinagem e os requisitos elétricos da sua placa, da fonte e de cada módulo.
 
 | Quantidade | Componente | Conferência antes da demonstração |
 | ---: | --- | --- |
@@ -50,7 +50,7 @@ A tabela registra sinais lógicos. Antes da montagem, verifique a compatibilidad
 
 ## Compilação de referência
 
-Compilação concluída sem gravar uma placa. Este ambiente documenta a verificação do código atual. As versões usadas no vídeo original permanecem desconhecidas.
+As versões abaixo identificam o ambiente de compilação do código publicado. O vídeo registra a apresentação do TCC.
 
 | Ferramenta ou biblioteca | Versão ou configuração |
 | --- | --- |
